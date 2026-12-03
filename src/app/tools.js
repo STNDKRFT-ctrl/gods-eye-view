@@ -3,6 +3,7 @@ import { getSelectedEntityContext } from '../data/contextStore.js';
 import { LAYER_RESTORE_ORIGINS } from '../data/layerState.js';
 import { worldClock } from '../time/worldClock.js';
 import { createSmartLayersController } from '../smartLayers/controller.js';
+import { isrSmartLayersHost } from '../isrProfile.js';
 import { createSmartLayersPresenter } from '../ui/smartLayersPresenter.js';
 import {
   isCoreSmartLayersPaused,
@@ -152,7 +153,10 @@ export function createApplicationTools({
       selectionLayerId: protectedLayerIds,
       startLayerIds: styleManager._shareRestoration?._startLayers ?? [],
       hasShareState: hasRealShareState,
-      host: smartLayers && typeof smartLayers === 'object' ? smartLayers : {},
+      // ISR profile: vessels, cameras, transit and the like never auto-start.
+      host: isrSmartLayersHost(
+        smartLayers && typeof smartLayers === 'object' ? smartLayers : {},
+      ),
     });
     const smartLayersPresenter = createSmartLayersPresenter({
       controller: smartLayersController,
